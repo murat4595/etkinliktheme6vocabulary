@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- 
+  identifier: Paket için benzersiz bir kimlik. 
+  Boşluk ve Türkçe karakter kullanmayınız.
+-->
+<manifest identifier="Food_and_Festivals_SIM_01" version="1"
+          xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+          xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+                              http://www.imsglobal.org/xsd/imsmd_rootv1p2p1 imsmd_rootv1p2p1.xsd
+                              http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+    <adlcp:location>metadata.xml</adlcp:location>
+  </metadata>
+  <!-- 
+    organizations default: Başlangıç organizasyonunu belirtir. 
+    Boşluk ve Türkçe karakter kullanmayınız.
+  -->
+  <organizations default="Food_and_Festivals_ORG">
+    <!-- 
+      organization identifier: Organizasyon için benzersiz bir kimlik. 
+      Boşluk ve Türkçe karakter kullanmayınız.
+    -->
+    <organization identifier="Food_and_Festivals">
+      <!-- title: LMS arayüzünde görünecek olan eğitim başlığı. -->
+      <title>Food &amp; Festivals</title>
+      <item identifier="ITEM_01" identifierref="RESOURCE_01">
+        <title>Food &amp; Festivals</title>
+        <adlcp:masteryscore>80</adlcp:masteryscore>
+        <metadata>
+          <schema>ADL SCORM</schema>
+          <schemaversion>1.2</schemaversion>
+          <adlcp:location>metadata.xml</adlcp:location>
+        </metadata>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <!-- 
+      resource: Kaynak tanımı. href="index.html" LMS'in açacağı başlangıç dosyasıdır.
+    -->
+    <resource identifier="RESOURCE_01" type="webcontent" href="index.html" adlcp:scormtype="sco">
+      <metadata>
+        <schema>ADL SCORM</schema>
+        <schemaversion>1.2</schemaversion>
+        <adlcp:location>metadata.xml</adlcp:location>
+      </metadata>
+      <!-- file: SCORM paketine dahil edilecek tüm dosyaları burada listeleyin. -->
+      <file href="index.html"/>
+      <file href="SCORM_API_wrapper.js"/>
+      
+      <!-- Easy Level Images -->
+      <file href="images/beef.png"/>
+      <file href="images/rice.png"/>
+      <file href="images/soup.png"/>
+      <file href="images/tuna.png"/>
+      <file href="images/mushroom.png"/>
+      <file href="images/pineapple.png"/>
+      <file href="images/oil.png"/>
+      <file href="images/spinach.png"/>
+      
+      <!-- Moderate Level Images -->
+      <file href="images/kebab.png"/>
+      <file href="images/noodles.png"/>
+      <file href="images/curry.png"/>
+      <file href="images/spicy.png"/>
+      <file href="images/savoury.png"/>
+      <file href="images/juicy.png"/>
+      <file href="images/couscous.png"/>
+      <file href="images/lamb_chop.png"/>
+      
+      <!-- Hard Level Images -->
+      <file href="images/cuisine.png"/>
+      <file href="images/traditional.png"/>
+      <file href="images/feast.png"/>
+      <file href="images/creamy.png"/>
+      <file href="images/tender.png"/>
+      <file href="images/sour.png"/>
+      <file href="images/bitter.png"/>
+      <file href="images/stew.png"/>
+    </resource>
+  </resources>
+</manifest>

@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life in the City</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            border-radius: 10px;
+            padding: 5px;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            height: 20px;
+            border-radius: 8px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .level-section {
+            margin: 40px 0;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .level-header {
+            padding: 20px;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+        }
+
+        .easy-header { background: linear-gradient(45deg, #4CAF50, #45a049); }
+        .moderate-header { background: linear-gradient(45deg, #FF9800, #F57C00); }
+        .hard-header { background: linear-gradient(45deg, #f44336, #d32f2f); }
+
+        .activity-section {
+            padding: 25px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .activity-section:last-child {
+            border-bottom: none;
+        }
+
+        .activity-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            border-left: 4px solid #4CAF50;
+            padding-left: 15px;
+        }
+
+        /* Flashcards/Matching Layout */
+        .flashcards-container {
+            display: block; /* Overrides previous grid layout */
+            margin: 20px 0;
+        }
+        
+        .flashcard-matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .flashcard-matching-container .matching-column {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        /* General Item Styles (reused from matching) */
+        .matching-item {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: 500;
+            /* Flex properties for image/text centering */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 160px; /* Ensure enough space for images */
+        }
+        
+        .matching-item img {
+            max-width: 100%;
+            max-height: 160px;
+            display: block;
+            border-radius: 4px;
+        }
+
+
+        .matching-item:hover {
+            border-color: #007bff;
+            transform: translateX(5px);
+        }
+
+        .matching-item.selected {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .matching-item.matched {
+            background: #4CAF50;
+            color: white;
+            cursor: default;
+            border-color: #4CAF50;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+        
+        .matching-item.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .question-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #007bff;
+        }
+
+        .question {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .option, .word-bank-item {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .option:hover, .word-bank-item:hover {
+            border-color: #007bff;
+            background: #f0f8ff;
+        }
+
+        .option.selected {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .option.correct {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .word-bank {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .word-bank.show {
+            display: block;
+        }
+
+        .word-bank-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .word-bank-item {
+            background: #ffc107;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .word-bank-item.used {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .word-bank-item.selected {
+            background: #007bff;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.2s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .fill-blank {
+            background: #e3f2fd;
+            border: 2px dashed #2196F3;
+            border-radius: 4px;
+            padding: 5px 10px;
+            margin: 0 5px;
+            min-width: 100px;
+            display: inline-block;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .fill-blank:hover {
+            background: #bbdefb;
+            border-color: #1976D2;
+        }
+
+        .fill-blank.filled {
+            background: #fff3e0;
+            border-color: #ff9800;
+            color: #e65100;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .fill-blank.filled:hover {
+            background: #ffe0b2;
+            border-color: #f57c00;
+        }
+        
+        .fill-blank.incorrect {
+            background: #f8d7da !important;
+            color: #721c24 !important;
+            border-color: #f44336 !important;
+            animation: shake 0.5s;
+        }
+
+        .fill-blank.selected {
+            background: #ffeb3b;
+            border-color: #f57f17;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .matching-column {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        /* Existing .matching-item styles are sufficient for the flashcard matching. */
+
+
+        .textarea-input {
+            width: 100%;
+            min-height: 120px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .menu-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .level-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .level-btn {
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 30px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .level-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .easy-btn {
+            border-color: #4CAF50;
+            color: #4CAF50;
+        }
+
+        .easy-btn:hover {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .moderate-btn {
+            border-color: #FF9800;
+            color: #FF9800;
+        }
+
+        .moderate-btn:hover {
+            background: #FF9800;
+            color: white;
+        }
+
+        .hard-btn {
+            border-color: #f44336;
+            color: #f44336;
+        }
+
+        .hard-btn:hover {
+            background: #f44336;
+            color: white;
+        }
+
+        .level-btn p {
+            margin: 10px 0 0 0;
+            font-size: 0.9em;
+            font-weight: normal;
+            opacity: 0.8;
+        }
+
+        .activity-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        /* START: FONT SIZE ADJUSTMENT FOR ACTIVITY BUTTONS */
+        .activity-btn {
+            background: white;
+            border: 2px solid #007bff;
+            border-radius: 10px;
+            padding: 25px 15px; /* Increased padding */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #007bff;
+            font-weight: bold;
+            font-size: 1.1em; /* Increased font size for main text */
+        }
+        
+        .activity-btn div {
+            font-size: 1.2em; /* Ensure main title is prominent */
+            margin-bottom: 5px;
+        }
+
+        .activity-btn small {
+            font-size: 0.95em; /* Ensure description is legible */
+            opacity: 0.9;
+        }
+        /* END: FONT SIZE ADJUSTMENT */
+
+        .activity-btn:hover {
+            background: #007bff;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            background: #6c757d;
+            font-size: 0.9em;
+            padding: 8px 16px;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+                border-radius: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .header p {
+                font-size: 0.9em;
+            }
+            
+            .level-header {
+                font-size: 1.3em;
+                padding: 15px;
+            }
+            
+            .activity-title {
+                font-size: 1.2em;
+            }
+            
+            .flashcards-container {
+                /* Modified for matching game on mobile */
+                display: block;
+            }
+            
+            .flashcard-matching-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .matching-item {
+                min-height: 44px;
+                padding: 12px;
+                font-size: 0.9em;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .matching-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .level-buttons {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .activity-buttons {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .word-bank-items {
+                gap: 8px;
+            }
+            
+            .word-bank-item {
+                padding: 10px;
+                font-size: 0.9em;
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .fill-blank {
+                min-width: 80px;
+                padding: 8px;
+                font-size: 0.9em;
+                min-height: 36px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 1em;
+                min-height: 44px;
+                width: 100%;
+                margin: 8px 0;
+            }
+            
+            .back-btn {
+                width: auto;
+                padding: 8px 16px;
+                margin: 5px;
+            }
+            
+            .menu-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .menu-header .back-btn {
+                align-self: center;
+            }
+            
+            .textarea-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+                min-height: 100px;
+            }
+            
+            .question {
+                font-size: 1em;
+                line-height: 1.4;
+            }
+            
+            .level-btn {
+                padding: 20px 15px;
+                font-size: 1.1em;
+            }
+            
+            .activity-btn {
+                padding: 25px 15px; /* Keep consistent with desktop */
+                font-size: 1em; /* Adjusted for mobile */
+            }
+            
+            .activity-btn div {
+                font-size: 1.1em;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .word-bank-item, .fill-blank {
+                font-size: 0.85em;
+            }
+            
+            .activity-title {
+                font-size: 1.1em;
+            }
+            
+            .level-header {
+                font-size: 1.1em;
+                padding: 12px;
+            }
+        }
+
+        /* Celebration Modal (styles omitted for brevity but remain in original JS) */
+        .celebration-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .celebration-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            margin: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: bounceIn 0.8s ease;
+        }
+
+        .celebration-content h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .celebration-content p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .close-celebration {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-celebration:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Confetti Animation (styles omitted for brevity but remain in original JS) */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f39c12;
+            animation: confetti-fall 3s linear infinite;
+            z-index: 1001;
+        }
+
+        .confetti:nth-child(odd) {
+            background: #e74c3c;
+            width: 8px;
+            height: 8px;
+            animation-duration: 2.5s;
+        }
+
+        .confetti:nth-child(3n) {
+            background: #3498db;
+            width: 6px;
+            height: 6px;
+            animation-duration: 3.5s;
+        }
+
+        .confetti:nth-child(4n) {
+            background: #2ecc71;
+            width: 12px;
+            height: 4px;
+            animation-duration: 2.8s;
+        }
+
+        .confetti:nth-child(5n) {
+            background: #9b59b6;
+            width: 4px;
+            height: 12px;
+            animation-duration: 3.2s;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Sound button */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .sound-toggle.muted {
+            background: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle Sound Effects">🔊</button>
+
+    <div class="celebration-modal" id="celebrationModal">
+        <div class="celebration-content">
+            <h2 id="celebrationTitle">🎉 Congratulations! 🎉</h2>
+            <p id="celebrationMessage">You've completed 100% of the activities!<br>
+            You're doing amazing with your English learning!</p>
+            <button class="close-celebration" onclick="closeCelebration()">Continue Learning</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Food & Festivals</h1>
+            <p>Interactive English Learning Module</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%">0% Complete</div>
+        </div>
+
+        <div id="mainMenu" class="menu-container">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #333;">Choose Your Level</h2>
+            <div class="level-buttons">
+                <button class="level-btn easy-btn" onclick="showLevel('easy')">
+                    🟢 Easy Level
+                    <p>Basic Vocabulary & Simple Grammar</p>
+                </button>
+                <button class="level-btn moderate-btn" onclick="showLevel('moderate')">
+                    🟡 Moderate Level
+                    <p>Present Continuous & Context</p>
+                </button>
+                <button class="level-btn hard-btn" onclick="showLevel('hard')">
+                    🔴 Hard Level
+                    <p>Advanced Vocabulary & Mixed Grammar</p>
+                </button>
+            </div>
+        </div>
+
+        <div id="levelMenu" class="menu-container" style="display: none;">
+            <div class="menu-header">
+                <h2 id="levelTitle">Choose an Activity</h2>
+                <button class="btn back-btn" onclick="showMainMenu()">← Back to Levels</button>
+            </div>
+            <div class="activity-buttons" id="activityButtons">
+                </div>
+        </div>
+
+        <div class="level-section" id="easySection" style="display: none;">
+            <div class="level-header easy-header">
+                🟢 Easy Level - Basic Vocabulary & Simple Grammar
+                <button class="btn back-btn" onclick="showLevel('easy')" style="float: right; margin-top: 10px;">← Back to Activities</button>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">📚 Vocabulary Matching - Icons to Words</div>
+                <div class="flashcards-container" id="easyFlashcards">
+                    </div>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">✏️ Fill in the Blanks</div>
+                <button class="btn" onclick="toggleWordBank('easyWordBank')">Show Word Bank</button>
+                <div class="word-bank" id="easyWordBank">
+                    <div class="word-bank-items">
+                        </div>
+                </div>
+                <div id="easyFillBlanks">
+                    </div>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">💬 Sentence Practice (Simple Present & Continuous)</div>
+                <form id="easySentenceForm">
+                    <div class="question-container">
+                        <div class="question">1. Complete the question: What <input type="text" id="sentenceInput1" placeholder="verb..." style="border: 2px solid #ddd; border-radius: 4px; padding: 8px; margin: 0 5px; min-width: 150px; font-size: 1em;"> you cook at the festival?</div>
+                        <div id="feedback1" class="feedback-area"></div>
+                    </div>
+                    
+                    <div class="question-container">
+                        <div class="question">2. Complete the sentence: The ingredients for the omelette <input type="text" id="sentenceInput2" placeholder="verb 'to be'..." style="border: 2px solid #ddd; border-radius: 4px; padding: 8px; margin: 0 5px; min-width: 150px; font-size: 1em;"> eggs, milk, and cheese.</div>
+                        <div id="feedback2" class="feedback-area"></div>
+                    </div>
+                    
+                    <div class="question-container">
+                        <div class="question">3. Complete the sentence: Is this a local <input type="text" id="sentenceInput3" placeholder="or/and..." style="border: 2px solid #ddd; border-radius: 4px; padding: 8px; margin: 0 5px; min-width: 150px; font-size: 1em;"> an international festival?</div>
+                        <div id="feedback3" class="feedback-area"></div>
+                    </div>
+
+                    <button class="btn btn-success" type="button" onclick="checkEasySentencePractice()">Check All Answers</button>
+                </form>
+                <div id="easySentenceFinalFeedback"></div>
+            </div>
+        </div>
+
+        <div class="level-section" id="moderateSection" style="display: none;">
+            <div class="level-header moderate-header">
+                🟡 Moderate Level - Present Continuous & Context
+                <button class="btn back-btn" onclick="showLevel('moderate')" style="float: right; margin-top: 10px;">← Back to Activities</button>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">📚 Vocabulary Matching - Icons to Words</div>
+                <div class="flashcards-container" id="moderateFlashcards">
+                    </div>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">✏️ Contextual Fill in the Blanks</div>
+                <button class="btn" onclick="toggleWordBank('moderateWordBank')">Show Word Bank</button>
+                <div class="word-bank" id="moderateWordBank">
+                    <div class="word-bank-items">
+                        </div>
+                </div>
+                <div id="moderateFillBlanks">
+                    </div>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">🎯 Multiple Choice Quiz</div>
+                <div id="moderateMultipleChoice">
+                    </div>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">💬 Mini Dialogue Completion</div>
+                <button class="btn" onclick="toggleWordBank('dialogueWordBank')">Show Word Bank</button>
+                <div class="word-bank" id="dialogueWordBank">
+                    <strong>Word Bank (Suggestions):</strong>
+                    <div class="word-bank-items">
+                        <div class="word-bank-item">Orange</div>
+                        <div class="word-bank-item">Omelette</div>
+                        <div class="word-bank-item">Festival</div>
+                        <div class="word-bank-item">making</div>
+                        <div class="word-bank-item">cooking</div>
+                        <div class="word-bank-item">salad</div>
+                        <div class="word-bank-item">pepper</div>
+                        <div class="word-bank-item">kitchen</div>
+                    </div>
+                </div>
+                <div class="question-container">
+                    <div class="question">Complete the dialogues by typing your answers:</div>
+                    <p><strong>Dialogue 1:</strong></p>
+                    <p><strong>A:</strong> "What festival is this?"</p>
+                    <p><strong>B:</strong> "It is the <input type="text" id="dialogueInput1" placeholder="festival name..." style="border: 2px solid #ddd; border-radius: 4px; padding: 8px; margin: 0 5px; min-width: 120px; font-size: 1em;"> Festival."</p>
+                    <p><strong>A:</strong> "What are you doing now?"</p>
+                    <p><strong>B:</strong> "I am <input type="text" id="dialogueInput2" placeholder="activity..." style="border: 2px solid #ddd; border-radius: 4px; padding: 8px; margin: 0 5px; min-width: 120px; font-size: 1em;"> orange jam in the <input type="text" id="dialogueInput3" placeholder="place..." style="border: 2px solid #ddd; border-radius: 4px; padding: 8px; margin: 0 5px; min-width: 120px; font-size: 1em;">."</p>
+                    <hr style="margin: 20px 0;">
+
+                    <p><strong>Dialogue 2:</strong></p>
+                    <p><strong>C:</strong> "How do they serve the omelette?"</p>
+                    <p><strong>D:</strong> "They serve it with <input type="text" id="dialogueInput4" placeholder="food..." style="border: 2px solid #ddd; border-radius: 4px; padding: 8px; margin: 0 5px; min-width: 120px; font-size: 1em;"> and bread."</p>
+                    
+                    <button class="btn btn-success" onclick="checkDialogueTyping()">Check All Dialogues</button>
+                    <div id="dialogueFeedback"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="level-section" id="hardSection" style="display: none;">
+            <div class="level-header hard-header">
+                🔴 Hard Level - Advanced Vocabulary & Mixed Grammar
+                <button class="btn back-btn" onclick="showLevel('hard')" style="float: right; margin-top: 10px;">← Back to Activities</button>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">📚 Vocabulary Matching - Icons to Words</div>
+                <div class="flashcards-container" id="hardFlashcards">
+                    </div>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">✏️ Advanced Fill in the Blanks</div>
+                <button class="btn" onclick="toggleWordBank('hardWordBank')">Show Word Bank</button>
+                <div class="word-bank" id="hardWordBank">
+                    <div class="word-bank-items">
+                        </div>
+                </div>
+                <div id="hardFillBlanks">
+                    </div>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">🎯 Multiple Choice Quiz (Advanced)</div>
+                <div id="hardMultipleChoice">
+                    </div>
+            </div>
+
+            <div class="activity-section">
+                <div class="activity-title">🎨 Creative Writing Task</div>
+                <div class="question-container">
+                    <div class="question">Describe your favorite local or international festival in 3-4 sentences. Mention the type of festival (e.g., food, music), at least two foods they serve, and what makes it special.</div>
+                    <textarea class="textarea-input" id="creativeWriting" placeholder="Write your description here..."></textarea>
+                    <button class="btn btn-success" onclick="submitCreativeTask()">Submit</button>
+                    <div id="creativeTaskFeedback"></div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+    <script src="SCORM_API_wrapper.js"></script>
+    <script>
+        // SCORM Integration Scripts
+        pipwerks.SCORM.version = "1.2";
+        let scormInitialized = false;
+
+        function initializeSCORM() {
+            if (scormInitialized) {
+                console.log("SCORM already initialized.");
+                return true;
+            }
+            try {
+                var initSuccess = pipwerks.SCORM.init();
+                if (initSuccess) {
+                    scormInitialized = true;
+                    // MODIFIED: Set the lesson status to "completed" as soon as the course is initialized
+                    pipwerks.SCORM.set("cmi.core.lesson_status", "completed");
+                    pipwerks.SCORM.save();
+                    console.log("SCORM successfully initialized and set to completed.");
+                } else {
+                    console.error("SCORM could not be initialized.");
+                }
+                return initSuccess;
+            } catch (error) {
+                console.error("Error initializing SCORM: ", error);
+                return false;
+            }
+        }
+
+        // This function is now redundant for completion but can be kept for other SCORM calls
+        function completeSignalToLMS() {
+            if (!scormInitialized && !initializeSCORM()) {
+                 console.error("SCORM not initialized, cannot send completion signal.");
+                 return;
+            }
+            try {
+                // This call is still valid, even if the status is already 'completed'
+                var setStatusSuccess = pipwerks.SCORM.set("cmi.core.lesson_status", "completed");
+                if (setStatusSuccess) {
+                    console.log("SCORM lesson status re-confirmed as 'completed'.");
+                    var saveSuccess = pipwerks.SCORM.save();
+                    if (saveSuccess) {
+                        console.log("SCORM data successfully saved.");
+                    } else {
+                        console.error("SCORM data could not be saved.");
+                    }
+                } else {
+                    console.error("SCORM lesson status could not be set.");
+                }
+            } catch (error) {
+                console.error("Error sending SCORM completion: ", error);
+            }
+        }
+
+        window.addEventListener("beforeunload", function () {
+            if (scormInitialized) {
+                console.log("Closing SCORM session...");
+                pipwerks.SCORM.quit();
+            }
+        });
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log("DOM loaded, initializing SCORM...");
+            initializeSCORM();
+        });
+
+        // Global variables
+        let totalQuestions = 0;
+        let correctAnswers = 0;
+        let selectedFlashcardItem = null;
+        let currentLevel = '';
+        let currentActivity = '';
+        let selectedBlank = null;
+        let selectedWord = null;
+        let soundEnabled = true;
+        let hasReached100 = false;
+        let levelProgress = {
+            easy: { completed: 0, total: 3 },
+            moderate: { completed: 0, total: 4 }, 
+            hard: { completed: 0, total: 4 }
+        };
+        let completedActivities = new Set();
+        let easySentenceCorrect = { q1: false, q2: false, q3: false }; 
+        let moderateMCAnswered = new Set();
+        let hardMCAnswered = new Set();
+
+        // Sound system using Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Sound generation functions (omitted for brevity)
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                switch(type) {
+                    case 'correct':
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                        break;
+                    case 'incorrect':
+                        oscillator.frequency.setValueAtTime(220, audioContext.currentTime);
+                        oscillator.frequency.setValueAtTime(196, audioContext.currentTime + 0.15);
+                        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                        break;
+                    case 'click':
+                        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.1);
+                        break;
+                    case 'celebration':
+                        const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+                        notes.forEach((freq, index) => {
+                            const osc = audioContext.createOscillator();
+                            const gain = audioContext.createGain();
+                            osc.connect(gain);
+                            gain.connect(audioContext.destination);
+                            osc.frequency.setValueAtTime(freq, audioContext.currentTime + index * 0.1);
+                            gain.gain.setValueAtTime(0.2, audioContext.currentTime + index * 0.1);
+                            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + index * 0.1 + 0.2);
+                            osc.start(audioContext.currentTime + index * 0.1);
+                            osc.stop(audioContext.currentTime + index * 0.1 + 0.2);
+                        });
+                        break;
+                }
+            } catch (error) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // Toggle sound function (omitted for brevity)
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const button = document.getElementById('soundToggle');
+            if (soundEnabled) {
+                button.textContent = '🔊';
+                button.classList.remove('muted');
+                button.title = 'Sound On - Click to Mute';
+                playSound('click');
+            } else {
+                button.textContent = '🔇';
+                button.classList.add('muted');
+                button.title = 'Sound Off - Click to Enable';
+            }
+        }
+        
+        // Navigation functions
+        function showMainMenu() {
+            playSound('click');
+            document.getElementById('mainMenu').style.display = 'block';
+            document.getElementById('levelMenu').style.display = 'none';
+            document.getElementById('easySection').style.display = 'none';
+            document.getElementById('moderateSection').style.display = 'none';
+            document.getElementById('hardSection').style.display = 'none';
+        }
+
+        function showLevel(level) {
+            playSound('click');
+            currentLevel = level;
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('easySection').style.display = 'none';
+            document.getElementById('moderateSection').style.display = 'none';
+            document.getElementById('hardSection').style.display = 'none';
+            document.getElementById('levelMenu').style.display = 'block';
+            
+            const titles = {
+                easy: '🟢 Easy Level Activities',
+                moderate: '🟡 Moderate Level Activities', 
+                hard: '🔴 Hard Level Activities'
+            };
+            document.getElementById('levelTitle').textContent = titles[level];
+            
+            const container = document.getElementById('activityButtons');
+            container.innerHTML = '';
+            activities[level].forEach(activity => {
+                const button = document.createElement('button');
+                button.className = 'activity-btn';
+                button.innerHTML = `
+                    <div>${activity.name}</div>
+                    <small style="opacity: 0.7;">${activity.description}</small>
+                `;
+                button.onclick = () => showActivity(level, activity.id);
+                container.appendChild(button);
+            });
+        }
+
+        function showActivity(level, activityId) {
+            playSound('click');
+            currentActivity = activityId;
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('levelMenu').style.display = 'none';
+            
+            const levelSection = document.getElementById(level + 'Section');
+            levelSection.style.display = 'block';
+            
+            const activitySections = levelSection.querySelectorAll('.activity-section');
+            activitySections.forEach(activity => {
+                activity.style.display = 'none';
+            });
+            
+            const activityMap = {
+                flashcards: 0,
+                fillblanks: 1,
+                sentencepractice: 2, 
+                multiplechoice: 2, 
+                dialogue: 3,  
+                creative: 3
+            };
+            
+            const activityIndex = activityMap[activityId];
+            if (activitySections[activityIndex]) {
+                activitySections[activityIndex].style.display = 'block';
+            }
+        }
+        
+        // Confetti and Celebration Modal functions (omitted for brevity)
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => { confetti.remove(); }, 4000);
+                }, i * 50);
+            }
+        }
+
+        function showCelebration(type = 'complete', level = '') {
+            playSound('celebration');
+            createConfetti();
+            const modal = document.getElementById('celebrationModal');
+            const title = document.getElementById('celebrationTitle');
+            const message = document.getElementById('celebrationMessage');
+            
+            if (type === 'level') {
+                const levelNames = { easy: '🟢 Easy Level', moderate: '🟡 Moderate Level', hard: '🔴 Hard Level' };
+                title.textContent = `🎊 Level Complete! 🎊`;
+                message.innerHTML = `Fantastic work! You've completed all activities in the ${levelNames[level]}!<br>Ready to try the next challenge?`;
+            } else if (type === 'complete') {
+                if (hasReached100) return;
+                hasReached100 = true;
+                title.textContent = `🎉 Congratulations! 🎉`;
+                message.innerHTML = `You've completed 100% of all activities!<br>You're doing amazing with your English learning!`;
+                completeSignalToLMS(); // Call this to ensure the final state is saved
+            }
+            modal.style.display = 'flex';
+            setTimeout(() => { if (modal.style.display === 'flex') { closeCelebration(); } }, 8000);
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebrationModal').style.display = 'none';
+            playSound('click');
+        }
+
+        // Activity definitions
+        const activities = {
+            easy: [
+                {id: 'flashcards', name: '📚 Vocabulary Matching', description: 'Icons to Words'},
+                {id: 'fillblanks', name: '✏️ Fill in the Blanks', description: 'Simple sentences'},
+                {id: 'sentencepractice', name: '💬 Sentence Practice', description: 'Simple Present & Continuous'}
+            ],
+            moderate: [
+                {id: 'flashcards', name: '📚 Vocabulary Matching', description: 'Icons to Words'},
+                {id: 'fillblanks', name: '✏️ Fill in the Blanks', description: 'Present Continuous'},
+                {id: 'multiplechoice', name: '🎯 Multiple Choice Quiz', description: '5 Questions on Grammar & Context'},
+                {id: 'dialogue', name: '💬 Mini Dialogue', description: 'Complete conversations'}
+            ],
+            hard: [
+                {id: 'flashcards', name: '📚 Vocabulary Matching', description: 'Icons to Words'},
+                {id: 'fillblanks', name: '✏️ Fill in the Blanks', description: 'Mixed Grammar'},
+                {id: 'multiplechoice', name: '🎯 Multiple Choice Quiz', description: 'Advanced Grammar & Vocabulary'},
+                {id: 'creative', name: '🎨 Creative Writing', description: 'Describe a festival'}
+            ]
+        };
+
+        // Flashcard data
+        const flashcardData = {
+            easy: [
+                {word: 'Beef', image: 'images/beef.png'},
+                {word: 'Rice', image: 'images/rice.png'},
+                {word: 'Soup', image: 'images/soup.png'},
+                {word: 'Tuna', image: 'images/tuna.png'},
+                {word: 'Mushroom', image: 'images/mushroom.png'},
+                {word: 'Pineapple', image: 'images/pineapple.png'},
+                {word: 'Oil', image: 'images/oil.png'},
+                {word: 'Spinach', image: 'images/spinach.png'}
+            ],
+            moderate: [
+                {word: 'Kebab', image: 'images/kebab.png'},
+                {word: 'Noodles', image: 'images/noodles.png'},
+                {word: 'Curry', image: 'images/curry.png'},
+                {word: 'Spicy', image: 'images/spicy.png'},
+                {word: 'Savoury', image: 'images/savoury.png'},
+                {word: 'Juicy', image: 'images/juicy.png'},
+                {word: 'Couscous', image: 'images/couscous.png'},
+                {word: 'Tacos', image: 'images/tacos.png'} // CORRECTED: filename consistency
+            ],
+            hard: [
+                {word: 'Cuisine', image: 'images/cuisine.png'},
+                {word: 'Traditional Food', image: 'images/traditional.png'},
+                {word: 'A Feast', image: 'images/feast.png'},
+                {word: 'Creamy', image: 'images/creamy.png'},
+                {word: 'Tender', image: 'images/tender.png'},
+                {word: 'Sour', image: 'images/sour.png'},
+                {word: 'Bitter', image: 'images/bitter.png'},
+                {word: 'A Stew', image: 'images/stew.png'}
+            ]
+        };
+
+        // Fill-in-the-blank questions
+        const fillBlankQuestions = {
+            easy: [
+                { question: "The main ___ for an omelette are eggs, milk, and cheese.", answer: "Ingredients" },
+                { question: "This is a local festival in ___.", answer: "Türkiye" },
+                { question: "They cook omelette in a very big ___.", answer: "Pan" },
+                { question: "A burger is a popular type of ___ food.", answer: "Street" },
+                { question: "We eat sweet things like cake for ___.", answer: "Dessert" },
+                { question: "This is the Orange Festival; we make orange ___.", answer: "Jam" },
+                { question: "I like to have hot ___ on a cold day.", answer: "Soup" },
+                { question: "Pasta is a famous ___ dish.", answer: "Italian" }
+            ],
+            moderate: [
+                { question: "What are you ___ now? I am making a curry.", answer: "Cooking" },
+                { question: "This food has a lot of chili, so it is very ___.", answer: "Spicy" },
+                { question: "Lemon has a very ___ taste.", answer: "Sour" },
+                { question: "This meat is very soft and easy to eat; it is so ___.", answer: "Tender" },
+                { question: "We serve the kebab with salad and ___.", answer: "Bread" },
+                { question: "A ___ is a meal with a lot of different dishes, usually for a celebration.", answer: "Feast" },
+                { question: "I don't like food that is too salty or sweet; I prefer ___ dishes.", answer: "Savoury" },
+                { question: "This pasta sauce is very rich and ___ because it has a lot of cream.", answer: "Creamy" }
+            ],
+            hard: [
+                { question: "They usually ___ the omelette with salad, but today they are serving it with bread.", answer: "Serve" },
+                { question: "Is this a local or an ___ festival?", answer: "International" },
+                { question: "Turkish ___ is famous around the world, with dishes like kebab and baklava.", answer: "Cuisine" },
+                { question: "My mother is good at ___ traditional meals.", answer: "Cooking" },
+                { question: "How ___ they cook it? They stir the ingredients in a pan.", answer: "Do" },
+                { question: "What ___ you cooking now? We are preparing a stew.", answer: "Are" },
+                { question: "This tastes amazing! What a ___ meal!", answer: "Delicious" },
+                { question: "I am full, but I can’t stop ___!", answer: "Eating" }
+            ]
+        };
+
+        // Multiple Choice Questions
+        const moderateMultipleChoiceQuestions = [
+            { question: "Look! He ___ a traditional Turkish pizza right now.", options: ["makes", "is making", "made", "are making"], correct: 1 },
+            { question: "What are the ___ for this recipe? We need beef, oil, and herbs.", options: ["cuisines", "festivals", "ingredients", "dishes"], correct: 2 },
+            { question: "We use the ___ to talk about actions happening at the moment of speaking.", options: ["Simple Present", "Simple Past", "Present Continuous", "Future Tense"], correct: 2 },
+            { question: "A lemon tastes ___, not sweet.", options: ["salty", "sour", "bitter", "creamy"], correct: 1 },
+            { question: "What do you call food sold by vendors in the street, often at a fair or festival?", options: ["Street food", "Sour food", "Home food", "Tender food"], correct: 0 }
+        ];
+
+        const hardMultipleChoiceQuestions = [
+            { question: "How do they usually serve the kebab? They ___ it with rice, but today they ___ it with bread.", options: ["serve / are serving", "are serving / serve", "served / serve", "serve / serve"], correct: 0 },
+            { question: "Is this a local ___ an international festival?", options: ["and", "but", "so", "or"], correct: 3 },
+            { question: "Which word describes the food culture of a specific country or region?", options: ["Feast", "Cuisine", "Ingredient", "Dish"], correct: 1 },
+            { question: "'This tastes amazing!' is an expression of ___.", options: ["dislike", "confusion", "enjoyment", "sadness"], correct: 2 },
+            { question: "What ___ they ___ in the Orange Festival every year?", options: ["are / cooking", "do / cook", "is / cooking", "does / cook"], correct: 1 }
+        ];
+
+        // Initialize Module
+        function initializeModule() {
+            createFlashcards();
+            createFillBlanks();
+            createModerateMultipleChoice();
+            createHardMultipleChoice();
+            totalQuestions = 11;
+            updateProgress();
+            showMainMenu();
+        }
+
+        // --- ACTIVITY FUNCTIONS ---
+
+        // Flashcard Matching Logic
+        function createFlashcards() {
+            Object.keys(flashcardData).forEach(level => {
+                const container = document.getElementById(`${level}Flashcards`);
+                const wordItems = flashcardData[level].map(item => ({ value: item.word, type: 'word', matchKey: item.word.toLowerCase().replace(/[^a-z0-9]/g, '-') })).sort(() => Math.random() - 0.5);
+                const imageItems = flashcardData[level].map(item => ({ value: item.image, type: 'image', matchKey: item.word.toLowerCase().replace(/[^a-z0-9]/g, '-') })).sort(() => Math.random() - 0.5);
+
+                container.innerHTML = `
+                    <div class="flashcard-matching-container" data-level="${level}">
+                        <div class="matching-column">
+                            <h4>Words</h4>
+                            ${wordItems.map(item => `<div class="matching-item" data-type="${item.type}" data-match="${item.matchKey}" onclick="selectFlashcardMatch(this, '${level}')">${item.value}</div>`).join('')}
+                        </div>
+                        <div class="matching-column">
+                            <h4>Images</h4>
+                            ${imageItems.map(item => `<div class="matching-item" data-type="${item.type}" data-match="${item.matchKey}" onclick="selectFlashcardMatch(this, '${level}')"><img src="${item.value}" alt="${item.matchKey.replace(/-/g, ' ')}" onerror="this.onerror=null; this.src='https://placehold.co/100x80/cccccc/000000?text=Image+Missing'"></div>`).join('')}
+                        </div>
+                    </div>
+                    <div id="${level}FlashcardFeedback" class="feedback-area"></div>
+                `;
+                container.dataset.totalPairs = flashcardData[level].length;
+                container.dataset.matchedPairs = 0;
+            });
+        }
+
+        function selectFlashcardMatch(element, level) {
+            if (element.classList.contains('matched')) return;
+            playSound('click');
+            const container = document.getElementById(`${level}Flashcards`);
+            const feedbackArea = document.getElementById(`${level}FlashcardFeedback`);
+            if (selectedFlashcardItem === element) {
+                 element.classList.remove('selected');
+                 selectedFlashcardItem = null;
+                 feedbackArea.innerHTML = '';
+                 return;
+            }
+            if (selectedFlashcardItem) {
+                const [type1, matchKey1] = [selectedFlashcardItem.dataset.type, selectedFlashcardItem.dataset.match];
+                const [type2, matchKey2] = [element.dataset.type, element.dataset.match];
+                if (type1 === type2) {
+                    selectedFlashcardItem.classList.remove('selected');
+                    element.classList.add('selected');
+                    selectedFlashcardItem = element;
+                    feedbackArea.innerHTML = '<div class="feedback incorrect">❌ Pick a different type (Word or Image).</div>';
+                    playSound('incorrect');
+                    return;
+                }
+                if (matchKey1 === matchKey2) {
+                    selectedFlashcardItem.classList.add('matched');
+                    element.classList.add('matched');
+                    selectedFlashcardItem.classList.remove('selected');
+                    let matchedCount = parseInt(container.dataset.matchedPairs) + 1;
+                    container.dataset.matchedPairs = matchedCount;
+                    feedbackArea.innerHTML = '<div class="feedback correct">✅ Match Found!</div>';
+                    playSound('correct');
+                    if (matchedCount == parseInt(container.dataset.totalPairs)) {
+                        markActivityComplete('flashcards');
+                        updateProgress();
+                        feedbackArea.innerHTML = '<div class="feedback correct">🎉 Level Complete! You matched all pairs!</div>';
+                    }
+                } else {
+                    element.classList.add('incorrect');
+                    selectedFlashcardItem.classList.add('incorrect');
+                    feedbackArea.innerHTML = '<div class="feedback incorrect">❌ Incorrect Match. Try again!</div>';
+                    playSound('incorrect');
+                    setTimeout(() => {
+                        element.classList.remove('incorrect');
+                        selectedFlashcardItem.classList.remove('selected', 'incorrect');
+                        selectedFlashcardItem = null;
+                    }, 500);
+                    return;
+                }
+                selectedFlashcardItem = null;
+            } else {
+                element.classList.add('selected');
+                selectedFlashcardItem = element;
+                feedbackArea.innerHTML = '';
+            }
+        }
+
+        // Fill in the Blanks Logic
+        function createFillBlanks() {
+            Object.keys(fillBlankQuestions).forEach(level => {
+                const container = document.getElementById(`${level}FillBlanks`);
+                container.innerHTML = '';
+                const wordBankContainer = document.getElementById(`${level}WordBank`).querySelector('.word-bank-items');
+                wordBankContainer.innerHTML = ''; 
+                const words = fillBlankQuestions[level].map(q => q.answer).sort(() => Math.random() - 0.5);
+                words.forEach(word => {
+                    const wordDiv = document.createElement('div');
+                    wordDiv.className = 'word-bank-item';
+                    wordDiv.textContent = word;
+                    wordDiv.onclick = function() { selectWord(this); };
+                    wordBankContainer.appendChild(wordDiv);
+                });
+                fillBlankQuestions[level].forEach((q, index) => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'question-container';
+                    let questionText = q.question.replace('___', `<span class="fill-blank" onclick="handleBlankClick(this)" data-answer="${q.answer}">___</span>`);
+                    questionDiv.innerHTML = `<div class="question">${index + 1}. ${questionText}</div><div class="feedback-area"></div>`;
+                    container.appendChild(questionDiv);
+                });
+            });
+        }
+
+        // Multiple Choice Logic
+        function createModerateMultipleChoice() {
+            const container = document.getElementById('moderateMultipleChoice');
+            container.innerHTML = '';
+            moderateMultipleChoiceQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-container';
+                questionDiv.innerHTML = `
+                    <div class="question">${index + 1}. ${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((option, i) => `<div class="option" onclick="selectModerateMC(this, ${i}, ${q.correct}, ${index})">${option}</div>`).join('')}
+                    </div>
+                    <div class="feedback-area" id="moderateMCFeedback${index}"></div>`;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function selectModerateMC(element, selected, correct, qIndex) {
+            const options = element.parentElement.querySelectorAll('.option');
+            const feedbackArea = document.getElementById(`moderateMCFeedback${qIndex}`);
+            if (options[correct].classList.contains('correct')) return;
+            options.forEach(opt => opt.classList.remove('selected', 'incorrect'));
+            element.classList.add('selected');
+            
+            setTimeout(() => {
+                options[correct].classList.add('correct');
+                if (selected !== correct) {
+                    playSound('incorrect');
+                    element.classList.add('incorrect');
+                    feedbackArea.innerHTML = '<div class="feedback incorrect">❌ Incorrect. The correct answer is highlighted in green.</div>';
+                } else {
+                    playSound('correct');
+                    feedbackArea.innerHTML = '<div class="feedback correct">✅ Correct! Great job!</div>';
+                    if (!moderateMCAnswered.has(qIndex)) {
+                        moderateMCAnswered.add(qIndex);
+                        // CORRECTED: Compare moderate answers to moderate questions length
+                        if (moderateMCAnswered.size === moderateMultipleChoiceQuestions.length) {
+                            markActivityComplete('multiplechoice');
+                        }
+                    }
+                }
+                options.forEach(opt => opt.style.pointerEvents = 'none');
+                updateProgress();
+            }, 500);
+        }
+
+        function createHardMultipleChoice() {
+            const container = document.getElementById('hardMultipleChoice');
+            container.innerHTML = '';
+            hardMultipleChoiceQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-container';
+                questionDiv.innerHTML = `
+                    <div class="question">${index + 1}. ${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((option, i) => `<div class="option" onclick="selectHardMC(this, ${i}, ${q.correct}, ${index})">${option}</div>`).join('')}
+                    </div>
+                    <div class="feedback-area" id="hardMCFeedback${index}"></div>`;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function selectHardMC(element, selected, correct, qIndex) {
+            const options = element.parentElement.querySelectorAll('.option');
+            const feedbackArea = document.getElementById(`hardMCFeedback${qIndex}`);
+            if (options[correct].classList.contains('correct')) return;
+            options.forEach(opt => opt.classList.remove('selected', 'incorrect'));
+            element.classList.add('selected');
+            
+            setTimeout(() => {
+                options[correct].classList.add('correct');
+                if (selected !== correct) {
+                    playSound('incorrect');
+                    element.classList.add('incorrect');
+                    feedbackArea.innerHTML = '<div class="feedback incorrect">❌ Incorrect. The correct answer is highlighted in green.</div>';
+                } else {
+                    playSound('correct');
+                    feedbackArea.innerHTML = '<div class="feedback correct">✅ Correct! Great job!</div>';
+                    if (!hardMCAnswered.has(qIndex)) {
+                        hardMCAnswered.add(qIndex);
+                        // CORRECTED: Compare hard answers to hard questions length
+                        if (hardMCAnswered.size === hardMultipleChoiceQuestions.length) {
+                            markActivityComplete('multiplechoice');
+                        }
+                    }
+                }
+                options.forEach(opt => opt.style.pointerEvents = 'none');
+                updateProgress();
+            }, 500);
+        }
+
+        // Word Bank and Blank Interaction Logic (omitted for brevity, no changes needed)
+        function toggleWordBank(id) { document.getElementById(id).classList.toggle('show'); }
+        function selectBlank(element) {
+            // If the blank is already filled, let the user put the word back
+            if (element.classList.contains('filled')) {
+                const wordText = element.textContent;
+                
+                const wordBankItems = element.closest('.activity-section').querySelectorAll('.word-bank-item');
+                wordBankItems.forEach(item => {
+                    if (item.textContent === wordText && item.classList.contains('used')) {
+                        item.classList.remove('used');
+                    }
+                });
+                
+                // Reset the blank
+                element.textContent = '___';
+                element.classList.remove('filled');
+                playSound('click');
+                return; // Stop here, don't re-select it
+            }
+            
+            // Deselect any other selected items
+            if (selectedWord) {
+                selectedWord.classList.remove('selected');
+                selectedWord = null;
+            }
+            if (selectedBlank) {
+                selectedBlank.classList.remove('selected');
+            }
+            
+            // Select the new blank
+            selectedBlank = element;
+            element.classList.add('selected');
+            playSound('click');
+        }
+        function handleBlankClick(element) {
+            // If a word is already selected from the word bank
+            if (selectedWord && !selectedWord.classList.contains('used')) {
+                // If the blank was already filled, return the old word to the bank
+                if (element.classList.contains('filled')) {
+                    const oldWordText = element.textContent;
+                    const wordBankItems = element.closest('.activity-section').querySelectorAll('.word-bank-item');
+                    wordBankItems.forEach(item => {
+                        if (item.textContent === oldWordText && item.classList.contains('used')) {
+                            item.classList.remove('used');
+                        }
+                    });
+                }
+                
+                // Place the new word in the blank
+                const word = selectedWord.textContent;
+                element.textContent = word;
+                element.classList.remove('selected');
+                element.classList.add('filled');
+                
+                selectedWord.classList.add('used');
+                selectedWord.classList.remove('selected');
+                selectedWord = null;
+
+                // Check if the answer is correct
+                checkAndFinalizeBlank(element);
+                return;
+            }
+            
+            // If no word is selected, just handle selecting the blank
+            selectBlank(element);
+        }/* ... */
+        function selectWord(element) {
+            if (element.classList.contains('used')) return;
+            playSound('click');
+            
+            // If a blank is already waiting for a word
+            if (selectedBlank) {
+                const word = element.textContent;
+                selectedBlank.textContent = word;
+                selectedBlank.classList.remove('selected');
+                selectedBlank.classList.add('filled');
+                element.classList.add('used');
+                
+                const blankToCheck = selectedBlank;
+                selectedBlank = null; // Reset selection
+                
+                // Check if the answer is correct
+                checkAndFinalizeBlank(blankToCheck);
+                return;
+            }
+            
+            // If no blank is selected, just highlight the word
+            if (selectedWord) {
+                selectedWord.classList.remove('selected');
+            }
+            selectedWord = element;
+            element.classList.add('selected');
+        }
+        function checkAndFinalizeBlank(blank) {
+            const userAnswer = blank.textContent.trim().toLowerCase();
+            const correctAnswer = blank.dataset.answer.toLowerCase();
+            const activitySection = blank.closest('.activity-section');
+
+            // --- Correct Answer Logic ---
+            if (userAnswer === correctAnswer) {
+                playSound('correct');
+                blank.style.background = '#d4edda';
+                blank.style.color = '#155724';
+                blank.style.borderColor = '#4CAF50';
+                blank.style.cursor = 'default';
+                blank.onclick = null; // Lock the correct answer in place
+
+                // Check if all blanks in this section are now correct
+                const allBlanks = activitySection.querySelectorAll('.fill-blank');
+                const allCorrect = Array.from(allBlanks).every(b => 
+                    b.textContent.trim().toLowerCase() === b.dataset.answer.toLowerCase()
+                );
+
+                if (allCorrect) {
+                    markActivityComplete('fillblanks');
+                    updateProgress();
+                    const finalFeedbackArea = activitySection.querySelector('.activity-title');
+                    const successMsg = document.createElement('div');
+                    successMsg.className = 'feedback correct';
+                    successMsg.innerHTML = '🎉 Well done! You have completed this activity.';
+                    if (!activitySection.querySelector('.feedback.correct')) {
+                        finalFeedbackArea.parentNode.insertBefore(successMsg, finalFeedbackArea.nextSibling);
+                    }
+                }
+            // --- Incorrect Answer Logic ---
+            } else {
+                playSound('incorrect');
+                blank.classList.add('incorrect'); // Add shake animation
+                
+                // After 1 second, reset the blank and return the word
+                setTimeout(() => {
+                    blank.classList.remove('incorrect');
+                    blank.textContent = '___';
+                    blank.classList.remove('filled');
+
+                    // Find the word in the word bank and make it usable again
+                    const wordBankItems = activitySection.querySelectorAll('.word-bank-item');
+                    wordBankItems.forEach(item => {
+                        if (item.textContent.toLowerCase() === userAnswer) {
+                            item.classList.remove('used');
+                        }
+                    });
+                }, 1000);
+            }
+        }
+        // Sentence Practice Check
+        function checkEasySentencePractice() {
+            const [input1, input2, input3] = [document.getElementById('sentenceInput1'), document.getElementById('sentenceInput2'), document.getElementById('sentenceInput3')];
+            const [feedback1, feedback2, feedback3, finalFeedback] = [document.getElementById('feedback1'), document.getElementById('feedback2'), document.getElementById('feedback3'), document.getElementById('easySentenceFinalFeedback')];
+            let allCorrect = true;
+
+            if (input1.value.trim().toLowerCase() === 'do') {
+                feedback1.innerHTML = '<div class="feedback correct">✅ Correct! We use "do" with "you".</div>';
+                input1.style.borderColor = '#4CAF50';
+                easySentenceCorrect.q1 = true;
+            } else {
+                feedback1.innerHTML = '<div class="feedback incorrect">❌ Incorrect. The correct answer is "do".</div>';
+                input1.style.borderColor = '#f44336';
+                allCorrect = false;
+            }
+
+            if (input2.value.trim().toLowerCase() === 'are') {
+                // CORRECTED: Fixed typo class. to class=
+                feedback2.innerHTML = '<div class="feedback correct">✅ Correct! "Ingredients" is plural, so we use "are".</div>';
+                input2.style.borderColor = '#4CAF50';
+                easySentenceCorrect.q2 = true;
+            } else {
+                feedback2.innerHTML = '<div class="feedback incorrect">❌ Incorrect. Use "are" for plural nouns.</div>';
+                input2.style.borderColor = '#f44336';
+                allCorrect = false;
+            }
+
+            if (input3.value.trim().toLowerCase() === 'or') {
+                feedback3.innerHTML = '<div class="feedback correct">✅ Correct! We use "or" to ask for options.</div>';
+                input3.style.borderColor = '#4CAF50';
+                easySentenceCorrect.q3 = true;
+            } else {
+                feedback3.innerHTML = '<div class="feedback incorrect">❌ Incorrect. The correct word is "or".</div>';
+                input3.style.borderColor = '#f44336';
+                allCorrect = false;
+            }
+
+            if (allCorrect) {
+                playSound('correct');
+                finalFeedback.innerHTML = '<div class="feedback correct">🎉 Great Job! All three sentences are correct!</div>';
+                markActivityComplete('sentencepractice');
+            } else {
+                playSound('incorrect');
+                finalFeedback.innerHTML = '<div class="feedback incorrect">Keep trying! Check the feedback above for corrections.</div>';
+            }
+            updateProgress();
+        }
+
+        // CORRECTED: Dialogue Check Logic
+        function checkDialogueTyping() {
+            const feedbackArea = document.getElementById('dialogueFeedback');
+            const inputs = [
+                { el: document.getElementById('dialogueInput1'), type: 'festival' },
+                { el: document.getElementById('dialogueInput2'), type: 'activity' },
+                { el: document.getElementById('dialogueInput3'), type: 'place' },
+                { el: document.getElementById('dialogueInput4'), type: 'food' }
+            ];
+            
+            const keywords = {
+                festival: ['orange', 'omelette', 'food', 'kebab', 'street food'],
+                activity: ['cooking', 'making', 'stirring', 'preparing', 'eating'],
+                place: ['kitchen', 'pan', 'festival', 'stall', 'tent', 'fair'],
+                food: ['salad', 'pepper', 'rice', 'noodles', 'bread']
+            };
+
+            let allFilled = true;
+            let correctCount = 0;
+
+            inputs.forEach(input => {
+                const answer = input.el.value.trim().toLowerCase();
+                if (answer === '') {
+                    allFilled = false;
+                    input.el.style.borderColor = '#f44336';
+                } else {
+                    const isCorrect = keywords[input.type].some(key => answer.includes(key));
+                    if (isCorrect) {
+                        correctCount++;
+                        input.el.style.borderColor = '#4CAF50';
+                    } else {
+                        input.el.style.borderColor = '#f44336';
+                    }
+                }
+            });
+
+            if (!allFilled) {
+                playSound('incorrect');
+                feedbackArea.innerHTML = `<div class="feedback incorrect">❌ Please fill in all the blanks first.</div>`;
+            } else if (correctCount >= 3) { // Allow for some flexibility
+                playSound('correct');
+                feedbackArea.innerHTML = `<div class="feedback correct">✅ Great job! Your dialogue makes sense.</div>`;
+                markActivityComplete('dialogue');
+            } else {
+                playSound('incorrect');
+                feedbackArea.innerHTML = `<div class="feedback incorrect">❌ Some answers seem out of place. Try using words related to food and festivals.</div>`;
+            }
+            updateProgress();
+        }
+
+        // CORRECTED: Creative Writing Check Logic
+        function submitCreativeTask() {
+            const textarea = document.getElementById('creativeWriting');
+            const feedback = document.getElementById('creativeTaskFeedback');
+            const text = textarea.value.trim().toLowerCase();
+            
+            if (text.length < 40) { // Slightly reduced length requirement
+                feedback.innerHTML = '<div class="feedback incorrect">❌ Please write at least 3 sentences.</div>';
+                playSound('incorrect');
+                return;
+            }
+            
+            const festivalKeywords = ['festival', 'fair', 'celebration', 'event', 'carnival', 'parade'];
+            
+            // EXPANDED: Much larger list of recognizable foods
+            const foodKeywords = [
+                'food', 'dish', 'kebab', 'tacos', 'noodles', 'curry', 'burger', 'jam', 
+                'cake', 'pizza', 'stew', 'lamb chop', 'apple pie', 'lemon', 'salad', 
+                'soup', 'rice', 'pasta', 'seafood', 'beef', 'duck', 'tuna', 'biscuit',
+                'cookie', 'dessert', 'falafel', 'omelette', 'barbecue'
+            ];
+            
+            const descriptionKeywords = ['music', 'dance', 'culture', 'traditional', 'local', 'international', 'fun', 'amazing', 'delicious', 'special', 'colorful', 'good', 'great'];
+            
+            const hasFestival = festivalKeywords.some(word => text.includes(word));
+            const foodCount = foodKeywords.filter(word => text.includes(word)).length;
+            const hasDescription = descriptionKeywords.some(word => text.includes(word));
+            
+            if (hasFestival && foodCount >= 2 && hasDescription) {
+                feedback.innerHTML = '<div class="feedback correct">🎉 Excellent description! You included all the required details.</div>';
+                playSound('correct');
+                markActivityComplete('creative');
+            } else {
+                let missing = [];
+                if (!hasFestival) missing.push("mentioning the type of event (e.g., 'festival', 'fair')");
+                if (foodCount < 2) missing.push("naming at least two foods");
+                if (!hasDescription) missing.push("describing what makes it special (e.g., 'fun', 'music', 'delicious')");
+                
+                feedback.innerHTML = `<div class="feedback incorrect">❌ Good start! Try to improve it by ${missing.join(' and ')}.</div>`;
+                playSound('incorrect');
+            }
+            updateProgress();
+        }
+
+        // Progress and Completion Logic
+        function markActivityComplete(activityType) {
+            const activityKey = `${currentLevel}-${activityType}`;
+            if (!completedActivities.has(activityKey)) {
+                completedActivities.add(activityKey);
+                levelProgress[currentLevel].completed++;
+                
+                if (levelProgress[currentLevel].completed >= levelProgress[currentLevel].total) {
+                    setTimeout(() => { showCelebration('level', currentLevel); }, 1500);
+                }
+            }
+        }
+
+        function updateProgress() {
+            const percentage = Math.round((completedActivities.size / totalQuestions) * 100); 
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = percentage + '% Complete';
+            
+            if (percentage >= 100 && !hasReached100) {
+                setTimeout(() => { showCelebration('complete'); }, 1000);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializeModule);
+    </script>
+</body>
+</html>
